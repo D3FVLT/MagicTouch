@@ -1,5 +1,6 @@
 import Cocoa
 import SwiftUI
+import Combine
 
 func debugLog(_ message: String) {
     #if DEBUG
@@ -23,6 +24,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusBarController: StatusBarController?
     private var touchManager: TouchManager?
     private var settingsWindow: NSWindow?
+    private var enabledObserver: AnyCancellable?
+    private var activity: NSObjectProtocol?
     
     static func main() {
         let app = NSApplication.shared
@@ -34,8 +37,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         checkAccessibilityPermissions()
         
+        // Without this App Nap may throttle the app, since it has no visible windows.
+        activity = ProcessInfo.processInfo.beginActivity(
+            options: .userInitiatedAllowingIdleSystemSleep,
+            reason: "Handling Magic Mouse taps"
+        )
+        
+        ClickGenerator.shared.startMonitoringPhysicalClicks()
+        
         touchManager = TouchManager.shared
-        touchManager?.start()
+        // Follow the setting itself: it can be changed from the menu and from the settings window.
+        enabledObserver = Settings.shared.$isEnabled.removeDuplicates().sink { [weak self] enabled in
+            if enabled {
+                self?.touchManager?.start()
+            } else {
+                self?.touchManager?.stop()
+            }
+        }
         
         statusBarController = StatusBarController()
         statusBarController?.onSettingsClicked = { [weak self] in
@@ -43,13 +61,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         statusBarController?.onQuitClicked = {
             NSApplication.shared.terminate(nil)
-        }
-        statusBarController?.onToggleEnabled = { [weak self] enabled in
-            if enabled {
-                self?.touchManager?.start()
-            } else {
-                self?.touchManager?.stop()
-            }
         }
         
         NSApp.setActivationPolicy(.accessory)

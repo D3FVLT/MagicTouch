@@ -9,7 +9,9 @@
 // Multitouch device reference
 typedef struct __MTDevice *MTDeviceRef;
 
-// Touch data structure
+// Touch data structure. The framework hands out an array of these, so the size
+// must match Apple's layout exactly (96 bytes): a wrong stride turns every contact
+// after the first one into garbage.
 typedef struct {
     int32_t frame;           // Frame number
     double timestamp;        // Event timestamp
@@ -19,19 +21,23 @@ typedef struct {
     int32_t handID;          // Hand ID
     float normalizedX;       // Normalized X position (0.0 - 1.0)
     float normalizedY;       // Normalized Y position (0.0 - 1.0)
-    float totalX;            // Total X position
-    float totalY;            // Total Y position
-    float velocityX;         // X velocity
-    float velocityY;         // Y velocity
+    float velocityX;         // Normalized X velocity
+    float velocityY;         // Normalized Y velocity
+    float size;              // Contact size (total capacitance)
+    int32_t unknown1;
     float angle;             // Touch angle
     float majorAxis;         // Major ellipse axis
     float minorAxis;         // Minor ellipse axis
-    float absoluteX;         // Absolute X position
-    float absoluteY;         // Absolute Y position
-    int32_t unknown1;
+    float absoluteX;         // Absolute X position, mm
+    float absoluteY;         // Absolute Y position, mm
+    float absoluteVelocityX; // Absolute X velocity, mm/s
+    float absoluteVelocityY; // Absolute Y velocity, mm/s
     int32_t unknown2;
+    int32_t unknown3;
     float density;           // Touch density/pressure
 } MTTouch;
+
+_Static_assert(sizeof(MTTouch) == 96, "MTTouch must match the MultitouchSupport contact stride");
 
 // Touch state values
 typedef enum {

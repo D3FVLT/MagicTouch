@@ -10,7 +10,6 @@ class StatusBarController {
     
     var onSettingsClicked: (() -> Void)?
     var onQuitClicked: (() -> Void)?
-    var onToggleEnabled: ((Bool) -> Void)?
     
     private let settings = Settings.shared
     private var updateWorkItem: DispatchWorkItem?
@@ -101,7 +100,6 @@ class StatusBarController {
     @objc private func toggleEnabled(_ sender: NSMenuItem) {
         settings.isEnabled.toggle()
         sender.state = settings.isEnabled ? .on : .off
-        onToggleEnabled?(settings.isEnabled)
         updateIcon()
     }
     
@@ -110,7 +108,8 @@ class StatusBarController {
     }
     
     @objc private func resetTouchState(_ sender: NSMenuItem) {
-        TouchManager.shared.resetState()
+        guard settings.isEnabled else { return }
+        TouchManager.shared.restart()
     }
     
     @objc private func checkForUpdates(_ sender: NSMenuItem) {

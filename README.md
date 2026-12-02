@@ -82,7 +82,11 @@ Double-tap on left zone → Double-click (for text selection)
 
 ### Taps stopped working randomly?
 
-This can happen after unusual touch gestures. Use **Reset Touch State** (⌘R) from the menu bar to fix it without restarting.
+Use **Reset Touch State** (⌘R) from the menu bar: it clears the touch state and reconnects to the mouse without restarting the app.
+
+### A double tap zooms the page?
+
+That is the macOS Smart Zoom gesture, not MagicTouch. Turn it off in System Settings → Mouse → Point & Click → Smart Zoom.
 
 ### Taps stopped working after sleep / Bluetooth reconnect?
 
